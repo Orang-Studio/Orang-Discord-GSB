@@ -1,0 +1,42 @@
+[
+    {
+        "name": "Minecraft",
+        "host": "localhost",
+        "port": 25565,
+        "enabled": true,
+        "check_mode": "network",
+        "process_name": "java"
+    },
+    {
+        "name": "CS2",
+        "host": "localhost",
+        "port": 27015,
+        "enabled": true,
+        "check_mode": "network",
+        "process_name": "cs2"
+    },
+    {
+        "name": "SCP:SL LocalAdmin",
+        "host": "localhost",
+        "port": 7777,
+        "enabled": true,
+        "check_mode": "network",
+        "process_name": "LocalAdmin"
+    },
+    {
+        "name": "Terraria",
+        "host": "localhost",
+        "port": 7777,
+        "enabled": true,
+        "check_mode": "network",
+        "process_name": "TerrariaServer.bin.x86_64"
+    },
+    {
+        "name": "CS Source",
+        "host": "localhost",
+        "port": 27015,
+        "enabled": true,
+        "check_mode": "network",
+        "process_name": "srcds_run"
+    }
+]
