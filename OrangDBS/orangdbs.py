@@ -1,6 +1,5 @@
 import discord
 from discord.ext import tasks
-import asyncio
 import threading
 import sys
 import os
@@ -8,7 +7,6 @@ from dotenv import load_dotenv
 import argparse
 import json
 from colorama import init, Fore, Style
-import time
 import logging
 init(autoreset=True)
 logging.getLogger('discord').setLevel(logging.ERROR)
@@ -47,7 +45,7 @@ class ServerChecker:
         elif self.check_mode == 'network':
             try:
                 import a2s
-                info = await a2s.ainfo((self.host, self.port))
+                await a2s.ainfo((self.host, self.port))
                 return True
             except Exception as e:
                 print(f"Error checking {self.name}: {e}")
@@ -413,7 +411,7 @@ def main():
                     server.process_name = 'srcds_run'
             servers.append(server)
     else:
-       breakpoint
+       servers = []
     token = os.getenv("DISCORD_TOKEN")
     if not token:
         print("Please set the DISCORD_TOKEN environment variable")
