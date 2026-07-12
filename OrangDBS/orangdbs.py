@@ -3,6 +3,7 @@ from discord.ext import tasks
 import threading
 import sys
 import os
+import asyncio
 from dotenv import load_dotenv
 import argparse
 import json
@@ -59,6 +60,7 @@ class OrangDBS(discord.Client):
         self.servers = servers
         self.textmode = textmode
         self.cli_started = False
+        self.last_status_text = None
     async def on_ready(self):
         print(f'logged in as {self.user}')
         if self.textmode:
@@ -79,14 +81,17 @@ class OrangDBS(discord.Client):
                 if online:
                     online_servers.append(server)
         if online_servers:
-            server = online_servers[0]
-            status = f"The {server.name} is online and operational!"
+            online_names = ", ".join(server.name for server in online_servers)
+            status = f"Online and operational: {online_names}"
             await self.change_presence(activity=discord.Game(name=status))
+            self.last_status_text = status
             if self.textmode:
-                print(f"{Fore.GREEN}[ONLINE]{Style.RESET_ALL} {server.name} ({server.host}:{server.port})")
+                for server in online_servers:
+                    print(f"{Fore.GREEN}[ONLINE]{Style.RESET_ALL} {server.name} ({server.host}:{server.port})")
         else:
             status = "No servers are online and operational"
             await self.change_presence(activity=discord.Game(name=status))
+            self.last_status_text = status
             if self.textmode:
                 print(f"{Fore.RED}[OFFLINE]{Style.RESET_ALL} No servers online")
 
@@ -131,13 +136,23 @@ def cli_loop(bot):
             elif choice == "9":
                 save_config(bot.servers)
                 print("Shutting down...")
-                sys.exit(0)
+                try:
+                    future = asyncio.run_coroutine_threadsafe(bot.close(), bot.loop)
+                    future.result(timeout=5)
+                except Exception:
+                    pass
+                return
             else:
                 print("Invalid choice. Please select 1-9.")
         except KeyboardInterrupt:
             save_config(bot.servers)
             print("\nShutting down...")
-            sys.exit(0)
+            try:
+                future = asyncio.run_coroutine_threadsafe(bot.close(), bot.loop)
+                future.result(timeout=5)
+            except Exception:
+                pass
+            return
 def enable_disable_menu(bot):
     print(f"\n{Fore.YELLOW}=== Enable/Disable Servers ==={Style.RESET_ALL}")
     servers = bot.servers
@@ -322,9 +337,9 @@ def list_servers(bot):
             print(f"{s.name}: - {status} [unknown mode]")
 def show_status(bot):
     print("\n=== Bot Status ===")
-    activity = getattr(bot, 'activity', None)
-    if activity and isinstance(activity, discord.Game):
-        print(f"Current status: {activity.name}")
+    status_text = getattr(bot, 'last_status_text', None)
+    if status_text:
+        print(f"Current status: {status_text}")
     else:
         print("No activity set (no servers online)")
     print(f"Total servers: {len(bot.servers)}")
@@ -411,7 +426,7 @@ def main():
                     server.process_name = 'srcds_run'
             servers.append(server)
     else:
-       servers = []
+        servers = []
     token = os.getenv("DISCORD_TOKEN")
     if not token:
         print("Please set the DISCORD_TOKEN environment variable")
@@ -435,8 +450,6 @@ def main():
                 print(f"  {s.name}: - {status} [unknown mode]")
         return
 
-    if not args.no_cli and not args.textmode:
-        pass
     bot.run(token)
 
 if __name__ == "__main__":
