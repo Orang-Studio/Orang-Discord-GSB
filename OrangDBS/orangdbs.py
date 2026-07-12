@@ -139,8 +139,8 @@ def cli_loop(bot):
                 try:
                     future = asyncio.run_coroutine_threadsafe(bot.close(), bot.loop)
                     future.result(timeout=5)
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f"Error while closing bot: {e}")
                 return
             else:
                 print("Invalid choice. Please select 1-9.")
@@ -150,8 +150,8 @@ def cli_loop(bot):
             try:
                 future = asyncio.run_coroutine_threadsafe(bot.close(), bot.loop)
                 future.result(timeout=5)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Error while closing bot: {e}")
             return
 def enable_disable_menu(bot):
     print(f"\n{Fore.YELLOW}=== Enable/Disable Servers ==={Style.RESET_ALL}")
