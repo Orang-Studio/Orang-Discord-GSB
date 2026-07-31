@@ -79,7 +79,7 @@ Servers are stored in `config.json`. You can edit this file directly or use the 
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE) for details.
+This project is released under the GPLv3 License. See [LICENSE](LICENSE) for details.
 
 ---
 
