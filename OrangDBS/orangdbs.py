@@ -55,10 +55,11 @@ class ServerChecker:
             print(f"Unsupported check mode: {self.check_mode}")
             return False
 class OrangDBS(discord.Client):
-    def __init__(self, servers, textmode=False):
+    def __init__(self, servers, textmode=False, no_cli=False):
         super().__init__(intents=discord.Intents.default())
         self.servers = servers
         self.textmode = textmode
+        self.no_cli = no_cli
         self.cli_started = False
         self.last_status_text = None
     async def on_ready(self):
@@ -66,8 +67,9 @@ class OrangDBS(discord.Client):
         if self.textmode:
             print(BANNER)
             print(f"{Fore.YELLOW}text mode active - status updates will be displayed{Style.RESET_ALL}")
-        self.check_servers.start()
-        if not self.cli_started and not self.textmode:
+        if not self.check_servers.is_running():
+            self.check_servers.start()
+        if not self.cli_started and not self.textmode and not self.no_cli:
             self.cli_started = True
             cli_thread = threading.Thread(target=cli_loop, args=(self,), daemon=True)
             cli_thread.start()
