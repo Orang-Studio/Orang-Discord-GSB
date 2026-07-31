@@ -434,7 +434,7 @@ def main():
         print("Please set the DISCORD_TOKEN environment variable")
         sys.exit(1)
 
-    bot = OrangDBS(servers, textmode=args.textmode)
+    bot = OrangDBS(servers, textmode=args.textmode, no_cli=args.no_cli)
     if args.status:
         print(BANNER)
         print("Bot is not running.")
